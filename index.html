@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Gerador de Orçamentos – WipePro</title>
+<meta name="claude:search" content="Gerador de orçamentos em PDF A4 para a WipePro, empresa de limpeza especializada de vidros. Preencha cliente, serviços, valores, desconto e validade e baixe o PDF com a marca azul. Parecido com um editor de propostas comerciais.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6fb;--pn:#fff;--tx:#14233b;--mu:#5d6b82;--bd:#d5deec;--br:#2859a5;--ac:#42bce6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1624;--pn:#172134;--tx:#e8eefb;--mu:#9aa8c2;--bd:#2b3955}}
+:root[data-theme=dark]{--bg:#0f1624;--pn:#172134;--tx:#e8eefb;--mu:#9aa8c2;--bd:#2b3955}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Montserrat",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:20px;padding:20px;max-width:1400px;margin:auto}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:12px}}
+.panel{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;align-self:start}
+h1{font-size:18px;margin:0 0 2px}.sub{color:var(--mu);font-size:13px;margin:0 0 14px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--br);margin:18px 0 8px}
+:root[data-theme=dark] h2{color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:14px;color:var(--tx);background:transparent;border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.svc .h{display:flex;gap:8px;align-items:center}.svc .h input[type=checkbox]{width:18px;height:18px;flex:none}
+.svc .h b{flex:1;font-weight:600;font-size:14px}.svc .h input[type=number]{width:110px}
+.svc .d{display:none;margin-top:8px}.svc.on .d{display:block}
+button{font:inherit;font-weight:700;background:var(--br);color:#fff;border:0;border-radius:10px;padding:12px 16px;width:100%;cursor:pointer;margin-top:16px}
+.svc .d{display:block}.svc .h input[type=text]{flex:1;min-width:0}.svc .h input[type=number]{width:104px}.svc .x{width:34px;flex:none;margin:0;padding:5px 0;background:transparent;color:var(--mu);border:1px solid var(--bd);font-size:18px;line-height:1}#add{background:transparent;color:var(--br);border:1px dashed var(--br);margin-top:4px}
+button:disabled{opacity:.55;cursor:wait}
+#st{font-size:12px;color:var(--mu);margin-top:8px;min-height:18px}
+#vp{overflow:hidden;min-width:0}#sc{transform-origin:top left;width:794px}
+.page{width:794px;height:1122px;background:#2859a5;color:#fff;padding:36px 44px 26px;position:relative;overflow:hidden;font-family:Montserrat,Arial,sans-serif;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.28)}
+.hd img{height:32px;display:block}.hd span{font-size:.8em;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#9ad8f2}
+.hero{margin:18px 0 14px}.kick{color:#42bce6;font-weight:700;font-size:.85em;letter-spacing:.14em;text-transform:uppercase}
+.big{font-size:2.3em;font-weight:800;line-height:1.08;text-transform:uppercase;margin-top:2px}
+.kpis{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px}
+.k{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 12px}
+.k small{display:block;font-size:.75em;letter-spacing:.1em;text-transform:uppercase;color:#9ad8f2;font-weight:700}.k b{display:block;font-size:1.02em;font-weight:700}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px;flex:1 1 auto}
+.col{display:flex;flex-direction:column;gap:12px}.fl{flex:1}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:13px 16px}
+.card h3{margin:0 0 7px;font-size:.82em;letter-spacing:.12em;text-transform:uppercase;color:#42bce6;font-weight:800}
+.card p{margin:0;white-space:pre-line}
+.it{padding:8px 12px;border-left:4px solid #42bce6;background:rgba(255,255,255,.08);border-radius:0 8px 8px 0;margin-top:8px}
+.it b{font-weight:700;display:block}.it span{display:block;font-size:.92em;opacity:.93;white-space:pre-line}
+.inv{background:#fff;color:#1d4580;border-radius:12px;padding:14px 18px}.inv h3{margin:0 0 6px;font-size:.82em;letter-spacing:.12em;text-transform:uppercase;color:#2859a5;font-weight:800}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #dbe5f3}.ln span:last-child{white-space:nowrap;font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px}.tot span{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85em}.tot b{font-size:2em;font-weight:800}
+.ob{margin:0 0 4px;font-size:.9em}
+.ft{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);display:grid;grid-template-columns:1fr auto auto;gap:22px;align-items:center}
+.sg i{display:block;width:190px;border-top:1px solid #fff;margin-bottom:4px}.sg b{font-weight:700}.sg small{display:block;font-size:.85em;opacity:.85}
+.ci{display:flex;align-items:center;gap:8px;line-height:1.9}.ci svg{width:17px;height:17px;flex:none;color:#42bce6}
+.qr{text-align:center;font-size:.75em}.qr img{width:74px;height:74px;background:#fff;padding:4px;border-radius:8px;display:block;margin:0 auto 3px;image-rendering:pixelated}
+.cn{text-align:center;font-size:.78em;opacity:.8;margin-top:10px}
+</style></head><body>
+<div class="app">
+<form class="panel" onsubmit="return false">
+<h1>Gerador de orçamentos</h1><p class="sub">WipePro · PDF A4 com a marca</p>
+<h2>Cliente</h2>
+<label>Nome do cliente</label><input id="cli" placeholder="Digite aqui o nome do cliente">
+<div class="r2"><div><label>Nº do orçamento / ano</label><div class="r2" style="gap:6px"><input id="num" inputmode="numeric" placeholder="Nº"><input id="ano" type="number" min="2000" max="2100" title="Ano"></div></div><div><label>Data</label><input id="dt" type="date"></div></div>
+<div class="r2"><div><label>Validade (dias)</label><input id="val" type="number" min="1" value="10"></div><div><label>Responsável</label><input id="resp" value="Marcelo de Medeiros Silva"></div></div>
+<h2>Serviços</h2><div id="svcs"></div><datalist id="sg"></datalist><button id="add" type="button">+ Adicionar novo serviço</button>
+<h2>Desconto</h2>
+<div class="r2"><div><label>Tipo</label><select id="dtp"><option value="0">Sem desconto</option><option value="%">Porcentagem (%)</option><option value="R">Valor (R$)</option></select></div><div><label>Valor do desconto</label><input id="dvl" type="number" min="0" step="0.01" value="0"></div></div>
+<h2>Condições</h2>
+<label>Forma de pagamento</label><input id="pag" value="Pix, Boleto ou espécie.">
+<label>Observações (uma por linha)</label><textarea id="obs" rows="4">Serviços adicionais não descritos neste orçamento serão cobrados separadamente.
+Após o prazo de validade, os valores poderão ser reajustados.</textarea>
+<label>Apresentação da WipePro</label><textarea id="sob" rows="4">A WipePro é especializada em limpeza de vidros e superfícies, com atendimento profissional, produtos e técnicas adequados a cada ambiente e compromisso com a transparência, a conservação e a boa aparência do seu espaço.</textarea>
+<button id="go" type="button">Baixar PDF</button><div id="st"></div><div class="sub" style="margin:14px 0 0;font-size:11px">Versão 5 · 15/12/2026</div>
+</form>
+<div id="vp"><div id="sc"><div id="doc"></div></div></div>
+</div>
+<script>
+const LOGO="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMzEwLjU2IiBoZWlnaHQ9IjQ5LjEzIiBpZD0iQ2FtYWRhXzIiIGRhdGEtbmFtZT0iQ2FtYWRhIDIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDMxMC41NiA0OS4xMyI+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5jbHMtMSB7CiAgICAgICAgZmlsbDogI2ZmZjsKICAgICAgfQoKICAgICAgLmNscy0yIHsKICAgICAgICBmaWxsOiAjNDJiY2U2OwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8ZyBpZD0iQ2FtYWRhXzEtMiIgZGF0YS1uYW1lPSJDYW1hZGEgMSI+CiAgICA8Zz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTQwLjY4LDQ2LjAzdjEuMDhoLTQuNzV2LTcuNWguOHY2LjQySDE0MC42OFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTQzLjYxLDM5LjYxaC44djcuNWgtLjhWMzkuNjFaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE0Ny45LDM5LjYxaDEuMjRsMi4zOCw0LjRoLjI1bDIuMzgtNC40aDEuMjl2Ny41aC0uODF2LTUuOTFoLS4yNWwtMi4yNiw0LjM4aC0uOWwtMi4yNS00LjM4aC0uMjZ2NS45MWgtLjgxVjM5LjYxWiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNjQuNzUsNDIuMDJjMCwxLjM4LTEuMDUsMi40My0yLjQ2LDIuNDNoLTIuNTZ2Mi42NmgtLjgxdi03LjVoMy4zN0MxNjMuNywzOS42MSwxNjQuNzUsNDAuNjUsMTY0Ljc1LDQyLjAyWk0xNjMuOTIsNDIuMDJjMC0uNzgtLjY4LTEuMzItMS42NS0xLjMyaC0yLjU0djIuNjZoMi41NEMxNjMuMjQsNDMuMzYsMTYzLjkyLDQyLjgxLDE2My45Miw0Mi4wMloiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTcyLjk5LDQ2LjAzdjEuMDhoLTUuM3YtNy41aDUuMjR2MS4wOWgtNC40NHYyLjEyaDQuMDh2MS4wNGgtNC4wOHYyLjE3SDE3Mi45OVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTgxLjc0LDQ2LjAzdjEuMDhoLTYuMXYtLjc3bDQuNzMtNS42NGgtNC42OHYtMS4wOWg1Ljk4di43N2wtNC43Miw1LjY1SDE4MS43NFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTg5Ljk0LDQ1LjM1aC00LjEzbC0uNzUsMS43NmgtLjkybDMuMDYtNy41aDEuM2wzLjA1LDcuNWgtLjg2TDE4OS45NCw0NS4zNVpNMTg5LjQ4LDQ0LjI2bC0xLjQ1LTMuMzloLS4zMWwtMS40NSwzLjM5SDE4OS40OFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjA0LjA5LDQ2LjAzdjEuMDhoLTUuM3YtNy41aDUuMjR2MS4wOWgtNC40M3YyLjEyaDQuMDd2MS4wNGgtNC4wN3YyLjE3SDIwNC4wOVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjA2LjcxLDQ0Ljk3aC44NGMwLC43LjkxLDEuMjMsMi4xNCwxLjIzLDEuMSwwLDItLjQ0LDItMS4xMSwwLS44NS0xLjQyLTEuMTMtMi4zLTEuMjgtMS41My0uMy0yLjUyLTEuMDEtMi41Mi0yLjE5LDAtMS4yOSwxLjItMi4xNCwyLjcyLTIuMTQsMS42LDAsMi43Ny45NSwyLjc3LDIuMTdoLS44M2MwLS42NC0uODMtMS4xMy0xLjk3LTEuMTMtMS4wMywwLTEuODYuNDItMS44NiwxLjA1LDAsLjgyLDEuNTEsMS4xMiwyLjE0LDEuMjMsMS42Mi4yOSwyLjY4Ljk3LDIuNjgsMi4yLDAsMS4zNi0xLjMsMi4yNC0yLjg3LDIuMjRDMjA3Ljk3LDQ3LjI0LDIwNi43MSw0Ni4yNiwyMDYuNzEsNDQuOTdaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTIyMS4zNyw0Mi4wMmMwLDEuMzgtMS4wNSwyLjQzLTIuNDYsMi40M2gtMi41NnYyLjY2aC0uODF2LTcuNWgzLjM3QzIyMC4zMiwzOS42MSwyMjEuMzcsNDAuNjUsMjIxLjM3LDQyLjAyWk0yMjAuNTQsNDIuMDJjMC0uNzgtLjY4LTEuMzItMS42NS0xLjMyaC0yLjU0djIuNjZoMi41NEMyMTkuODYsNDMuMzYsMjIwLjU0LDQyLjgxLDIyMC41NCw0Mi4wMloiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjI5LjYxLDQ2LjAzdjEuMDhoLTUuM3YtNy41aDUuMjR2MS4wOWgtNC40M3YyLjEyaDQuMDd2MS4wNGgtNC4wN3YyLjE3SDIyOS42MVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjMyLjMxLDQzLjM2YzAtMi4yMSwxLjY5LTMuODgsMy45Mi0zLjg4LDEuODYsMCwzLjM1LDEuMTcsMy43OSwyLjg0aC0uODdjLS40NC0xLjAyLTEuNTQtMS43My0yLjkyLTEuNzMtMS43NiwwLTMuMDksMS4xOS0zLjA5LDIuNzdzMS4zMywyLjc3LDMuMDksMi43N2MxLjM4LDAsMi40OC0uNywyLjkyLTEuNzJoLjg3Yy0uNDQsMS42Ni0xLjkzLDIuODMtMy43OSwyLjgzQzIzNCw0Ny4yNCwyMzIuMzEsNDUuNTcsMjMyLjMxLDQzLjM2WiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNDMuMDQsMzkuNjFoLjgxdjcuNWgtLjgxVjM5LjYxWiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNTIuNDgsNDUuMzVoLTQuMTNsLS43NSwxLjc2aC0uOTJsMy4wNi03LjVoMS4zbDMuMDUsNy41aC0uODZMMjUyLjQ4LDQ1LjM1Wk0yNTIuMDIsNDQuMjZsLTEuNDUtMy4zOWgtLjMybC0xLjQ0LDMuMzlIMjUyLjAyWiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNjEuNjgsNDYuMDN2MS4wOGgtNC43NnYtNy41aC44MXY2LjQySDI2MS42OFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjY0LjYsMzkuNjFoLjgxdjcuNWgtLjgxVjM5LjYxWiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yNzQuNTcsNDYuMDN2MS4wOGgtNi4xdi0uNzdsNC43My01LjY0aC00LjY5di0xLjA5aDUuOTh2Ljc3bC00LjcyLDUuNjVIMjc0LjU3WiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yODIuNzcsNDUuMzVoLTQuMTNsLS43NSwxLjc2aC0uOTNsMy4wNy03LjVoMS4yOWwzLjA2LDcuNWgtLjg2TDI4Mi43Nyw0NS4zNVpNMjgyLjMsNDQuMjZsLTEuNDUtMy4zOWgtLjMxbC0xLjQ1LDMuMzlIMjgyLjNaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTI5My45MSw0My4zNmMwLDIuMTQtMS42MywzLjc1LTMuODEsMy43NWgtMi44OXYtNy41aDIuODlDMjkyLjI4LDM5LjYxLDI5My45MSw0MS4yMiwyOTMuOTEsNDMuMzZaTTI5My4wNyw0My4zNmMwLTEuNTItMS4yOC0yLjY2LTIuOTgtMi42NmgtMi4wOHY1LjMzaDIuMDhDMjkxLjc5LDQ2LjAzLDI5My4wNyw0NC44OCwyOTMuMDcsNDMuMzZaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTMwMi4xMyw0NS4zNWgtNC4xM2wtLjc1LDEuNzZoLS45MmwzLjA2LTcuNWgxLjI5bDMuMDYsNy41aC0uODZMMzAyLjEzLDQ1LjM1Wk0zMDEuNjYsNDQuMjZsLTEuNDQtMy4zOWgtLjMybC0xLjQ0LDMuMzlIMzAxLjY2WiIvPgogICAgPC9nPgogICAgPGc+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE1OC42NiwxLjAzaC02LjgxcS0xLjMxLDAtMS40NCwxLjFsLTIuMiwxNC43MS0yLjQ2LTcuNzdxLS4xMy0uMzUtLjQ0LS43OXQtMS4wNS0uNDRoLTMuODJxLS43NSwwLTEuMDUuNDQtLjMxLjQ0LS40Ljc5bC0yLjUsNy44MS0yLjE1LTE0Ljc1cS0uMTMtMS4xLTEuNDktMS4xaC02LjgxcS0uMzksMC0uNjYuMjktLjI2LjI4LS4yNi42OHYuMTdsNC4zOSwyOC4wNnEuMTMuNTcuNTksMS4wNS40Ni40OSwxLjMuNDhoNS4yMnEuNzksMCwxLjIxLS40MS40MS0uNDIuNS0uNzNsNC4wNC0xMC44LDQsMTAuOHEuMTMuMzEuNTIuNzMuNC40MSwxLjE5LjQxaDUuMjJxLjg0LDAsMS4zNC0uNDguNTEtLjQ4LjU1LTEuMDVsNC4zOS0yOC4wNnMuMDUtLjA1LjA1LS4wOHYtLjA5cTAtLjQtLjI5LS42OFExNTkuMDUsMS4wMywxNTguNjYsMS4wM1oiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTY5LjU1LDEuMDNoLTcuNDdxLS40NCwwLS43OS4zM3QtLjM1LjgxdjI4LjQ1cTAsLjQ5LjM1LjgxLjM1LjMzLjc5LjMzaDcuNDdxLjQ4LDAsLjgxLS4zMy4zMy0uMzIuMzMtLjgxVjIuMTdxMC0uNDgtLjMzLS44MVExNzAuMDMsMS4wMywxNjkuNTUsMS4wM1oiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTk0LjExLDIuMTdxLTIuODMtMS4xNC02LjY1LTEuMTRoLTEyLjgycS0uNDQsMC0uNzkuMzN0LS4zNS44MXYyOC40NXEwLC40OS4zNS44MS4zNS4zMy43OS4zM2g3LjUxcS40OCwwLC44MS0uMzMuMzMtLjMyLjMzLS44MXYtOWg0LjE3cTMuODIsMCw2LjY1LTEuMDUsMi44My0xLjA1LDQuNDEtMy4zMiwxLjU4LTIuMjYsMS41OC01Ljc3LDAtMy41MS0xLjU4LTUuODRRMTk2Ljk0LDMuMzIsMTk0LjExLDIuMTdaTTE4OS40MSwxMy43OXEtLjkuNzYtMi4xNy43NmgtNC4xM3YtNi40aDQuMTNxMS42NywwLDIuMzcuOTguNy45OS43LDIuMjZRMTkwLjMxLDEzLjAyLDE4OS40MSwxMy43OVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMjI0LjIsMjQuM2gtMTMuOTF2LTQuNDNoMTIuNnEuNDgsMCwuODMtLjMzYy4yMy0uMjIuMzUtLjQ5LjM1LS44MXYtNC43NWMwLS4zMi0uMTItLjU5LS4zNS0uODFxLS4zNS0uMzMtLjgzLS4zM2gtMTIuNnYtNC4zNGgxMy41NmMuMzIsMCwuNi0uMTIuODQtLjM1cS4zNS0uMzYuMzUtLjhWMi4xN3EwLS40OC0uMzUtLjgxYy0uMjQtLjIyLS41Mi0uMzMtLjg0LS4zM2gtMjEuNTFxLS40NCwwLS43OS4zM3QtLjM1LjgxdjI4LjQ1cTAsLjQ5LjM1LjgxLjM1LjMzLjc5LjMzaDIxLjg2cS40OSwwLC44NC0uMzMuMzUtLjMyLjM1LS44MXYtNS4xM3EwLS40OS0uMzUtLjg0UTIyNC42OSwyNC4zLDIyNC4yLDI0LjNaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTI0Ny44NSwyLjE3cS0yLjg0LTEuMTQtNi42Ni0xLjE0aC0xMi44MXEtLjQ0LDAtLjguMzNjLS4yMy4yMi0uMzUuNDktLjM1LjgxdjI4LjQ1YzAsLjMzLjEyLjYuMzUuODFxLjM2LjMzLjguMzNoNy41cS40OCwwLC44MS0uMzN0LjMzLS44MXYtOWg0LjE3cTMuODIsMCw2LjY2LTEuMDUsMi44My0xLjA1LDQuNDEtMy4zMiwxLjU4LTIuMjYsMS41OC01Ljc3LDAtMy41MS0xLjU4LTUuODRRMjUwLjY4LDMuMzIsMjQ3Ljg1LDIuMTdaTTI0My4xNSwxMy43OXEtLjkuNzYtMi4xOC43NmgtNC4xMnYtNi40aDQuMTJxMS42NywwLDIuMzguOTguNy45OS43LDIuMjZRMjQ0LjA1LDEzLjAyLDI0My4xNSwxMy43OVoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMjc2LjI3LDE5Ljk1cTIuMjgtMS4yMiwzLjY5LTMuMzh0MS40LTUuMjJxMC00Ljg3LTMuNC03LjYtMy40LTIuNzItOS4zNy0yLjcyaC0xMi41MXEtLjQ0LDAtLjc5LjMzYy0uMjQuMjItLjM1LjQ5LS4zNS44MXYyOC40NWMwLC4zMy4xMS42LjM1LjgxcS4zNS4zMy43OS4zM2g3LjE1cS40OSwwLC44Mi0uMzMuMzItLjMyLjMyLS44MXYtOS4wOGgzLjE3bDQuMzksOS4wNHEuMTMuMzUuNTcuNzcuNDMuNDEsMS4yNy40MWg3LjQycS4zOSwwLC42Ni0uMjguMjYtLjI5LjI2LS42OGMwLS4xNS0uMDQtLjMxLS4xMy0uNDhMMjc2LjI3LDE5Ljk1Wk0yNzAuODMsMTMuNDRxLS43NS44NS0yLjI4Ljg1aC00LjE4di02LjE0aDQuMThxMS41OCwwLDIuMy45Mi43Mi45Mi43MiwyLjI0UTI3MS41NywxMi41OCwyNzAuODMsMTMuNDRaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTMxMC40NywxMi42MnEtLjA5LTMuOTEtMS44OS02LjU4dC00LjkyLTQuMDYtNy4yNC0xLjM5LTcuMjksMS4zOS00Ljg5LDQuMDYtMS45MSw2LjU4cS0uMDUsMS45My0uMDUsMy44OSwwLDEuOTUuMDUsMy43OS4xMywzLjk2LDEuOTEsNi42MSwxLjc4LDIuNjYsNC44NywzLjk3LDMuMSwxLjMyLDcuMzEsMS4zMiw0LjE3LDAsNy4yNy0xLjMyLDMuMDktMS4zMSw0Ljg3LTMuOTcsMS43OC0yLjY1LDEuOTEtNi42MS4wOS0xLjg0LjA5LTMuNzlRMzEwLjU2LDE0LjU1LDMxMC40NywxMi42MlpNMzAxLjM4LDE3LjQ3Yy0xLjc2LjkzLTMuMTMsMi40NC0zLjkxLDQuMjdsLTEuMDUsMi40NC0xLjA0LTIuNDRjLS43OC0xLjgzLTIuMTYtMy4zNC0zLjkxLTQuMjdsLTItMS4wNywyLTEuMDdjMS43NS0uOTQsMy4xMy0yLjQ1LDMuOTEtNC4yN2wxLjA0LTIuNDQsMS4wNSwyLjQ0Yy43OCwxLjgyLDIuMTUsMy4zMywzLjkxLDQuMjdsMS45OSwxLjA3TDMwMS4zOCwxNy40N1oiLz4KICAgIDwvZz4KICAgIDxnPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik05NC40OSwyNy43OGMtLjA3LS4wNS0uMTItLjEtLjE4LS4xNC0yLjA5LS44Mi0zLjQ2LTIuNDctMy41Ni00Ljc3LS4wOC0xLjg3LDEuMjctMy44NiwzLjAyLTQuNi4xNS0uMTIuMzEtLjIzLjQ3LS4zMy40NS0xLjYzLDEuNjgtMi45NSwzLjQ0LTMuNTIsMi41MS0uODEsNS41NC45NCw2LjE1LDMuNDkuMDQuMTguMDcuMzYuMS41NC4xOS4yNy4zNC41Ni40OC44NmwuMTgtLjE4YzEuMTktMS4xOSwxLjQzLTIuOTUuNzItNC4zOC0uMTctLjM3LS40MS0uNzEtLjcyLTEuMDFsLTEyLjYyLTEyLjYyYy0xLjQ5LTEuNDktMy45LTEuNDktNS4zOSwwbC0xNS44LDE1LjhMNTUuNCwxLjUzYy0xLjQ5LTEuNDktMy45LTEuNDktNS4zOSwwbC0xNS4yNCwxNS4yNC0uMTQuMTUsMTguMDgsMTguMDctLjA3LjA3LjIyLjIyLDExLjA1LDExLjA1YzMuNzIsMy43Miw5Ljc1LDMuNzIsMTMuNDcsMGwuMDctLjA3LDguNjUtOC42NCwzLjAzLTMuMDMsNi4zNi02LjM2Qzk1LjEzLDI4LjEyLDk0Ljc4LDI3Ljk5LDk0LjQ5LDI3Ljc4WiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xLjEyLDEzLjc0TDEzLjczLDEuMTJjMS40OS0xLjQ5LDMuOTEtMS40OSw1LjQsMGwzMy45NCwzMy45NC0xMS4yNywxMS4yN2MtMy43MiwzLjczLTkuNzYsMy43My0xMy40OCwwTDEuMTIsMTkuMTNDLS4zNywxNy42NC0uMzcsMTUuMjMsMS4xMiwxMy43NFoiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy0yIiBkPSJNMTA5LjgxLDE4Ljk0TDkyLjAxLDEuMTVzLjAxLDAsLjAxLjAyYy43LDEuNDMuNDUsMy4xOC0uNzMsNC4zNmwtMTUuNDYsMTUuNDYsMTMuNDUsMTMuNDUsMi41MiwyLjUxYzEuNDksMS40OSwzLjksMS40OSw1LjM5LDBsMTIuNjItMTIuNjJDMTExLjI5LDIyLjg0LDExMS4yOSwyMC40MywxMDkuODEsMTguOTRaTTk4Ljg2LDI3LjVsLS4xMi4yOC0uMTItLjI4Yy0uMjQtLjU1LS41MS0xLjA4LS44Mi0xLjU4LTEuMTEtMS43OS0yLjY3LTMuMjYtNC41My00LjI2LDIuMzktMS4yOCw0LjI4LTMuMzQsNS4zNS01Ljg0bC4xMi0uMjguMTIuMjhjLjg2LDIuMDIsMi4yNiwzLjc1LDQuMDMsNS4wMS40Mi4zMS44Ni41OCwxLjMyLjgzQzEwMS44MSwyMi45NCw5OS45MywyNSw5OC44NiwyNy41WiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+",IG="http://www.instagram.com/wipepropb";
+const P={"Pós-obra":"Limpeza técnica pós-obra: remoção de resíduos de tinta, massa, cimento e poeira dos vidros e esquadrias, devolvendo a transparência ao ambiente.","Limpeza/Manutenção dos Vidros da Vitrine":"Realização de limpeza e manutenção dos vidros, uma vez por semana na parte externa, e uma vez ao mês na parte interna, visando manter a transparência, a conservação e a boa aparência dos vidros durante todo o período contratado.","Limpeza de toldo":"Limpeza de toldos com produtos e técnicas adequados ao material, removendo poeira, mofo e sujeiras para preservar a cor e a durabilidade.","Limpeza de vidro residencial":"Limpeza de vidros e janelas residenciais, internos e externos, com acabamento sem manchas e atenção às esquadrias.","Limpeza doméstica":"Limpeza doméstica conforme as áreas e a frequência combinadas com o cliente."};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const d0=new Date(),p=n=>String(n).padStart(2,"0");
+$("dt").value=`${d0.getFullYear()}-${p(d0.getMonth()+1)}-${p(d0.getDate())}`;
+$("ano").value=d0.getFullYear();
+const rows=[];
+function add(){const e=document.createElement("div");e.className="svc";
+e.innerHTML=`<div class="h"><input type="text" list="sg" placeholder="Nome do serviço"><input type="number" min="0" step="0.01" placeholder="R$ 0,00"><button type="button" class="x" title="Remover serviço">×</button></div><div class="d"><textarea rows="3" placeholder="Descrição do serviço"></textarea></div>`;
+$("svcs").append(e);const q=e.querySelectorAll("input,textarea"),r={e,nm:q[0],v:q[1],d:q[2]};rows.push(r);
+e.querySelector(".x").onclick=()=>{rows.splice(rows.indexOf(r),1);e.remove();render()};
+r.nm.addEventListener("change",()=>{if(!r.d.value.trim()&&P[r.nm.value]){r.d.value=P[r.nm.value];render()}});return r}
+$("sg").innerHTML=Object.keys(P).map(k=>`<option value="${esc(k)}">`).join("");
+$("add").onclick=()=>{add().nm.focus()};add();
+const nq=()=>($("num").value.trim()||"000")+"/"+($("ano").value||new Date().getFullYear());
+const fd=s=>{const[a,b,c]=s.split("-");return`${c}/${b}/${a}`};
+function get(){const it=rows.filter(r=>r.nm.value.trim()||r.d.value.trim()||r.v.value).map(r=>({n:r.nm.value.trim()||"Serviço",v:parseFloat(r.v.value)||0,d:r.d.value.trim()}));
+const sub=it.reduce((a,b)=>a+b.v,0),t=$("dtp").value,dv=parseFloat($("dvl").value)||0;
+let ds=t=="%"?sub*Math.min(dv,100)/100:t=="R"?dv:0;ds=Math.min(ds,sub);
+const dt=$("dt").value||$("dt").defaultValue;let ex="";
+if(dt){const x=new Date(dt+"T12:00:00");x.setDate(x.getDate()+(parseInt($("val").value)||0));ex=`${p(x.getDate())}/${p(x.getMonth()+1)}/${x.getFullYear()}`}
+return{it,sub,ds,t,dv,tot:sub-ds,dt,ex}}
+function qr(){const q=qrcode(0,"M");q.addData(IG);q.make();return q.createDataURL(6,0)}
+const QR=qr();
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={wa:sv('<path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9 9c0 3 2.500 5.500 6 6l1.200-1.300-2-1-.8.8c-1-.4-1.800-1.200-2.200-2.200l.8-.8-1-2L9 9z" fill="currentColor" stroke-width="1"/>'),ml:sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),ig:sv('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>')};
+function render(){const g=get(),cl=esc($("cli").value.trim()||"Nome do cliente"),vd=parseInt($("val").value)||0;
+const obs=$("obs").value.split("\n").filter(x=>x.trim());obs.unshift(`Este orçamento possui validade de ${vd} dias a partir da data de emissão.`);
+const dl=g.ds>0?`Desconto${g.t=="%"?" ("+g.dv+"%)":""}`:"";
+$("doc").innerHTML=`<div class="page"><div class="hd"><img src="${LOGO}"><span>Proposta comercial</span></div>
+<div class="hero"><div class="kick">Limpeza especializada de vidros</div><div class="big">Orçamento</div></div>
+<div class="kpis"><div class="k"><small>Cliente</small><b>${cl}</b></div><div class="k"><small>Nº</small><b>${esc(nq())}</b></div><div class="k"><small>Emissão</small><b>${g.dt?fd(g.dt):"—"}</b></div><div class="k"><small>Válido até</small><b>${g.ex||"—"}</b></div></div>
+<div class="grid"><div class="col"><div class="card"><h3>Sobre a WipePro</h3><p>${esc($("sob").value)}</p></div>
+<div class="card fl"><h3>O serviço</h3>${g.it.length?g.it.map(i=>`<div class="it"><b>${esc(i.n)}</b>${i.d?`<span>${esc(i.d)}</span>`:""}</div>`).join(""):"<p>Adicione ao menos um serviço.</p>"}</div></div>
+<div class="col"><div class="inv"><h3>Orçamento detalhado</h3>${g.it.map(i=>`<div class="ln"><span>${esc(i.n)}</span><span>${brl(i.v)}</span></div>`).join("")}
+<div class="ln"><span>Subtotal</span><span>${brl(g.sub)}</span></div>${g.ds>0?`<div class="ln"><span>${dl}</span><span>− ${brl(g.ds)}</span></div>`:""}
+<div class="tot"><span>Investimento total</span><b>${brl(g.tot)}</b></div></div>
+<div class="card"><h3>Pagamento</h3><p>${esc($("pag").value)}</p></div>
+<div class="card fl"><h3>Observações</h3>${obs.map(o=>`<p class="ob">• ${esc(o)}</p>`).join("")}</div></div></div>
+<div class="ft"><div class="sg"><i></i><b>${esc($("resp").value)}</b><small>Responsável · WipePro</small></div>
+<div><div class="ci">${IC.wa}<span>(83) 98769-3645</span></div><div class="ci">${IC.ml}<span>wipepropb@gmail.com</span></div><div class="ci">${IC.ig}<span>@wipepropb</span></div></div>
+<div class="qr"><img src="${QR}">Siga no Instagram</div></div>
+<div class="cn">WipePro – Limpeza Especializada · CNPJ 41.702.607/0001-09</div></div>`;
+const pg=$("doc").firstChild;let s=10;pg.style.fontSize=s+"px";
+while(s<16){pg.style.fontSize=(s+.25)+"px";if(pg.scrollHeight>pg.clientHeight+1)break;s+=.25}
+pg.style.fontSize=s+"px";
+while(pg.scrollHeight>pg.clientHeight+1&&s>7){s-=.25;pg.style.fontSize=s+"px"}fit()}
+function fit(){const w=$("vp").clientWidth,k=Math.min(1,w/794);$("sc").style.transform=`scale(${k})`;$("vp").style.height=($("sc").offsetHeight*k)+"px"}
+document.querySelector("form").addEventListener("input",e=>{if(e.target.type=="checkbox")e.target.closest(".svc").classList.toggle("on",e.target.checked);render()});
+addEventListener("resize",fit);render();
+async function shot(){const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;top:0;width:794px;height:1122px;border:0";document.body.append(f);
+try{const d=f.contentDocument;d.open();
+d.write(`<!DOCTYPE html><html><head><meta charset="utf-8">${[...document.querySelectorAll("link[rel=stylesheet],style")].map(n=>n.outerHTML).join("")}<style>html,body{margin:0!important;padding:0!important;background:#2859a5!important}</style></head><body>${$("doc").innerHTML}</body></html>`);d.close();
+for(let i=0;i<80&&d.readyState!="complete";i++)await new Promise(r=>setTimeout(r,50));
+try{await Promise.all([400,600,700,800].map(w=>d.fonts.load(w+" 12px Montserrat")));await d.fonts.ready}catch(e){}
+return await html2canvas(d.querySelector(".page"),{scale:2,useCORS:true,backgroundColor:"#2859a5",logging:false,windowWidth:794,windowHeight:1122,scrollX:0,scrollY:0})}
+finally{f.remove()}}
+$("go").onclick=async()=>{const st=$("st"),b=$("go");let dl=null;
+try{dl=await claude.use("downloads")}catch(e){}
+b.disabled=true;st.textContent="Gerando PDF…";
+try{await document.fonts.ready;await Promise.all([400,600,700,800].map(w=>document.fonts.load(w+" 12px Montserrat")));
+const cv=await shot();
+const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});pdf.addImage(cv.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297);const blob=pdf.output("blob");
+const nm=($("cli").value||"cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"");
+const fn=`Orcamento-WipePro-${nm}.pdf`;if(dl){await dl.save({filename:fn,data:blob})}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}st.textContent="PDF pronto."}
+catch(e){st.textContent=e&&e.code=="declined"?"Download cancelado.":"Não foi possível gerar o PDF."}
+b.disabled=false};
+</script></body></html>
