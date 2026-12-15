@@ -121,17 +121,26 @@ $("doc").innerHTML=`<div class="page"><div class="hd"><img src="${LOGO}"><span>P
 <div><div class="ci">${IC.wa}<span>(83) 98769-3645</span></div><div class="ci">${IC.ml}<span>wipepropb@gmail.com</span></div><div class="ci">${IC.ig}<span>@wipepropb</span></div></div>
 <div class="qr"><img src="${QR}">Siga no Instagram</div></div>
 <div class="cn">WipePro – Limpeza Especializada · CNPJ 41.702.607/0001-09</div></div>`;
-const pg=$("doc").firstChild;let s=14;pg.style.fontSize=s+"px";
-while(pg.scrollHeight>pg.clientHeight+1&&s>8){s-=.25;pg.style.fontSize=s+"px"}fit()}
+const pg=$("doc").firstChild;let s=10;pg.style.fontSize=s+"px";
+while(s<16){pg.style.fontSize=(s+.25)+"px";if(pg.scrollHeight>pg.clientHeight+1)break;s+=.25}
+pg.style.fontSize=s+"px";
+while(pg.scrollHeight>pg.clientHeight+1&&s>7){s-=.25;pg.style.fontSize=s+"px"}fit()}
 function fit(){const w=$("vp").clientWidth,k=Math.min(1,w/794);$("sc").style.transform=`scale(${k})`;$("vp").style.height=($("sc").offsetHeight*k)+"px"}
 document.querySelector("form").addEventListener("input",e=>{if(e.target.type=="checkbox")e.target.closest(".svc").classList.toggle("on",e.target.checked);render()});
 addEventListener("resize",fit);render();
+async function shot(){const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-9999px;top:0;width:794px;height:1122px;border:0";document.body.append(f);
+try{const d=f.contentDocument;d.open();
+d.write(`<!DOCTYPE html><html><head><meta charset="utf-8">${[...document.querySelectorAll("link[rel=stylesheet],style")].map(n=>n.outerHTML).join("")}<style>html,body{margin:0!important;padding:0!important;background:#2859a5!important}</style></head><body>${$("doc").innerHTML}</body></html>`);d.close();
+for(let i=0;i<80&&d.readyState!="complete";i++)await new Promise(r=>setTimeout(r,50));
+try{await Promise.all([400,600,700,800].map(w=>d.fonts.load(w+" 12px Montserrat")));await d.fonts.ready}catch(e){}
+return await html2canvas(d.querySelector(".page"),{scale:2,useCORS:true,backgroundColor:"#2859a5",logging:false,windowWidth:794,windowHeight:1122,scrollX:0,scrollY:0})}
+finally{f.remove()}}
 $("go").onclick=async()=>{const st=$("st"),b=$("go");let dl=null;
 try{dl=await claude.use("downloads")}catch(e){}
 b.disabled=true;st.textContent="Gerando PDF…";
 try{await document.fonts.ready;await Promise.all([400,600,700,800].map(w=>document.fonts.load(w+" 12px Montserrat")));
-const cv=await html2canvas($("doc").firstChild,{scale:2,useCORS:true,backgroundColor:"#2859a5",logging:false,onclone:d=>{const s=d.getElementById("sc");s.style.transform="none";d.getElementById("vp").style.height="auto"}});
-const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",0,0,210,297);const blob=pdf.output("blob");
+const cv=await shot();
+const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});pdf.addImage(cv.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297);const blob=pdf.output("blob");
 const nm=($("cli").value||"cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"");
 const fn=`Orcamento-WipePro-${nm}.pdf`;if(dl){await dl.save({filename:fn,data:blob})}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}st.textContent="PDF pronto."}
 catch(e){st.textContent=e&&e.code=="declined"?"Download cancelado.":"Não foi possível gerar o PDF."}
