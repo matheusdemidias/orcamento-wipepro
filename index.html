@@ -128,11 +128,11 @@ addEventListener("resize",fit);render();
 $("go").onclick=async()=>{const st=$("st"),b=$("go");let dl=null;
 try{dl=await claude.use("downloads")}catch(e){}
 b.disabled=true;st.textContent="Gerando PDF…";
-const c=document.createElement("div");c.style.cssText="position:fixed;left:-10000px;top:0;width:794px";c.innerHTML=$("doc").innerHTML;document.body.append(c);
+const c=$("doc").cloneNode(true);c.style.width="794px";
 try{await document.fonts.ready;await Promise.all([400,600,700,800].map(w=>document.fonts.load(w+" 12px Montserrat")));
 const blob=await html2pdf().set({margin:0,image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:"#2859a5"},jsPDF:{unit:"px",format:[794,1122],hotfixes:["px_scaling"]},pagebreak:{mode:["css"],after:".page"}}).from(c).toPdf().get("pdf").then(p=>{while(p.getNumberOfPages()>1)p.deletePage(2)}).outputPdf("blob");
 const nm=($("cli").value||"cliente").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"");
 const fn=`Orcamento-WipePro-${nm}.pdf`;if(dl){await dl.save({filename:fn,data:blob})}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}st.textContent="PDF pronto."}
 catch(e){st.textContent=e&&e.code=="declined"?"Download cancelado.":"Não foi possível gerar o PDF."}
-c.remove();b.disabled=false};
+b.disabled=false};
 </script></body></html>
